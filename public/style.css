@@ -211,6 +211,12 @@ button:hover {
     transition: background 0.2s ease;
 }
 
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+    padding: 8px 12px;
+}
+
 .btn-toggle:hover,
 .btn-edit:hover,
 .btn-delete:hover {
@@ -218,7 +224,7 @@ button:hover {
 }
 
 .btn-delete:hover {
-    background-color: #ffe6e6;
+    background-color: #c82333;
 }
 
 .link-content {
