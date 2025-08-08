@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>URL Shortener</title>
+</head>
+
+<body>
+    <div class="container">
+        <% if (userId) { %>
+            <div class="header">
+                <span class="welcome">Welcome, <%= username %>!</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+            <% } %>
+                <h1>URL Shortener</h1>
+                <% if (typeof error !=='undefined' && error) { %>
+                    <div class="error-message">
+                        <%= error %>
+                    </div>
+                    <% } %>
+                        <form action="/" method="post" class="url-form">
+                            <div class="form-group">
+                                <label for="url">Enter URL:</label>
+                                <input type="url" name="url" id="url" placeholder="https://example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="shortcode">Custom Shortcode (optional):</label>
+                                <input type="text" name="shortcode" id="shortcode" placeholder="my-link"
+                                    title="Only letters, numbers, hyphens, and underscores allowed">
+                            </div>
+                            <button type="submit">Shorten URL</button>
+                        </form>
+
+                        <h2>Your Shortened URLs</h2>
+
+                        <% if (links && links.length> 0) { %>
+                            <div class="links-container">
+                                <% links.forEach(link=> { %>
+                                    <div class="link-item" data-link-id="<%= link._id %>">
+                                        <div class="link-header">
+                                            <div class="link-actions">
+                                                <a href="/edit/<%= link._id %>" class="btn-edit" title="Edit">Edit</a>
+                                                <form action="/delete/<%= link._id %>" method="post"
+                                                    style="display: inline;"
+                                                    onsubmit="return confirm('Are you sure you want to delete this link?')">
+                                                    <button type="submit" class="btn-delete"
+                                                        title="Delete">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <div class="link-content">
+                                            <div class="short-url">
+                                                <strong>Short URL:</strong>
+                                                <a href="/<%= link.shortCode %>" target="_blank">
+                                                    <%= host %>/<%= link.shortCode %>
+                                                </a>
+                                            </div>
+
+                                            <div class="original-url">
+                                                <strong>Original URL:</strong>
+                                                <a href="<%= link.originalUrl %>" target="_blank" class="url-text">
+                                                    <%= link.originalUrl %>
+                                                </a>
+                                            </div>
+
+                                            <div class="click-count">
+                                                <strong>Clicks:</strong>
+                                                <span class="click-number">
+                                                    <%= link.clicks || 0 %>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <% }); %>
+                            </div>
+                            <% } else { %>
+                                <div class="no-links">
+                                    <p>No shortened URLs yet. Create your first one above!</p>
+                                </div>
+                                <% } %>
+    </div>
+
+    <script>
+        setInterval(function () {
+            if (window.location.pathname === '/') {
+                location.reload();
+            }
+        }, 10000);
+        function updateClickCounts() {
+            fetch('/api/click-counts')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(link => {
+                        const clickElement = document.querySelector(`[data-link-id="${link._id}"] .click-number`);
+                        if (clickElement) {
+                            clickElement.textContent = link.clicks;
+                        }
+                    });
+                })
+                .catch(error => console.log('Could not update click counts'));
+        }
+        setInterval(updateClickCounts, 5000);
+    </script>
+</body>
+
+</html>

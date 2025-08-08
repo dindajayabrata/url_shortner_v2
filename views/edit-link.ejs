@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Edit Link - URL Shortener</title>
+</head>
+
+<body>
+    <div class="container">
+        <% if (userId) { %>
+            <div class="header">
+                <span class="welcome">Welcome, <%= username %>!</span>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+            <% } %>
+
+                <h1>Edit Link</h1>
+
+                <% if (typeof error !=='undefined' && error) { %>
+                    <div class="error-message">
+                        <%= error %>
+                    </div>
+                    <% } %>
+
+                        <form action="/edit/<%= link._id %>" method="post" class="url-form">
+                            <div class="form-group">
+                                <label for="url">Original URL:</label>
+                                <input type="url" name="url" id="url" required placeholder="https://example.com"
+                                    value="<%= link.originalUrl %>">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="shortcode">Shortcode:</label>
+                                <input type="text" name="shortcode" id="shortcode" placeholder="my-link"
+                                    title="Only letters, numbers, hyphens, and underscores allowed"
+                                    value="<%= link.shortCode %>">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">Update Link</button>
+                                <a href="/" class="btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+
+                        <div class="link-info">
+                            <h3>Link Information</h3>
+                            <div class="info-item">
+                                <strong>Current Short URL:</strong>
+                                <a href="/<%= link.shortCode %>" target="_blank">
+                                    <%= process.env.BASE_URL || 'http://localhost:3000' %>/<%= link.shortCode %>
+                                </a>
+                            </div>
+                            <div class="info-item">
+                                <strong>Total Clicks:</strong>
+                                <span class="click-count">
+                                    <%= link.clicks || 0 %>
+                                </span>
+                            </div>
+                        </div>
+    </div>
+</body>
+
+</html>
